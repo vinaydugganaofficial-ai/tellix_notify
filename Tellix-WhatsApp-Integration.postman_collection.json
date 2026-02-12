@@ -1,0 +1,453 @@
+{
+  "info": {
+    "name": "Tellix WhatsApp Integration (final)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": {
+      "major": 1,
+      "minor": 0,
+      "patch": 0
+    }
+  },
+  "item": [
+    {
+      "name": "1 - Tellix Login (get token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "gunjan@merasunaar.com",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Gunjan@12",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{tellix_base}}/account/enterprise/login",
+          "host": [
+            "{{tellix_base}}"
+          ],
+          "path": [
+            "account",
+            "enterprise",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "var resp = pm.response.json();",
+              "if (resp && resp.response && resp.response.token) {",
+              "    pm.collectionVariables.set('auth_token', resp.response.token);",
+              "    console.log('Saved auth_token to collection variable.');",
+              "} else {",
+              "    console.warn('Token not found in response.');",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 - Send text (local proxy)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"+918447476347\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kbc5qm6mv121spcbk5esx1qp\", \"parameterValues\": { \"0\": \"Vinay\" } } },\n  \"deptId\": 100,\n  \"callbackUrl\": \"{{callbackBase}}/webhook\"\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send/text",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send",
+            "text"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3 - Upload file (local proxy)",
+      "request": {
+        "method": "POST",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "message",
+              "value": "upload demo",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{local_base}}/upload",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "upload"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 - Send media (local proxy)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"+918447476347\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kbc5qm6mv121spcbk5esx1qp\", \"media\": { \"type\": \"IMAGE\", \"url\": \"{{media_url}}\", \"fileName\": \"file.jpg\" } } },\n  \"callbackUrl\": \"{{callbackBase}}/webhook\"\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/chatbird/api/send/media",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send",
+            "media"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5 - Simulate webhook (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"context\": { \"id\": \"msg12345\" },\n  \"from\": \"+918447476347\",\n  \"to\": \"{{to}}\",\n  \"type\": \"event\",\n  \"event\": { \"status\": \"DELIVERED\" },\n  \"timestamp\": 1700000000\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/webhook",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "webhook"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6 - Feedback (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"chatId\": \"chat_123\",\n  \"customerPhoneNumber\": \"{{to}}\",\n  \"rating\": 5\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/feedback",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "feedback"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7 - Tellix direct send (use auth_token)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "authentication-token",
+            "value": "{{auth_token}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"+918447476347\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kbc5qm6mv121spcbk5esx1qp\", \"parameterValues\": { \"0\": \"Vinay\" } } },\n  \"callbackUrl\": \"{{callbackBase}}/webhook\"\n}"
+        },
+        "url": {
+          "raw": "{{tellix_base}}/chatbird/api/message/send",
+          "host": [
+            "{{tellix_base}}"
+          ],
+          "path": [
+            "chatbird",
+            "api",
+            "message",
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8 - NORMAL SMS (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kc1kc39q7xvspg69dx74atpv\" } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9 - NORMAL SMS - tEMP (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kc1k92aywswz567rs44we5d6\" } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 - T_NAME - Meer_Testing (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kc1k5c7kwae561g0jxvqvyqg\" } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 - T_NAME - Merasunar (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": { \"templateId\": \"01kc1k28tj0a92ta2jsgbnferf\" } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 - T_NAME - Welcome New2 (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": {\n    \"templateId\": \"01kc3fnmsy2h63c10cwdtw3vqv\",\n    \"media\": { \"type\": \"IMAGE\", \"url\": \"https://mineralsbase.com/wp-content/uploads/2025/05/100-kg-gold-price.jpeg\", \"fileName\": \"100-kg-gold-price\" }\n  } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 - T_NAME - Welcome New (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": {\n    \"templateId\": \"01kc3ffhddmbrypnky1x136y1r\",\n    \"media\": { \"type\": \"IMAGE\", \"url\": \"https://mineralsbase.com/wp-content/uploads/2025/05/100-kg-gold-price.jpeg\", \"fileName\": \"100-kg-gold-price\" }\n  } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 - T_NAME - Meer_test2 (local)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"from\": \"{{from}}\",\n  \"to\": \"{{to}}\",\n  \"journeyId\": \"692150ccd52ec827e8a3fa5f\",\n  \"message\": { \"template\": {\n    \"templateId\": \"01kbc5qm6mv121spcbk5esx1qp\",\n    \"media\": { \"type\": \"IMAGE\", \"url\": \"https://mineralsbase.com/wp-content/uploads/2025/05/100-kg-gold-price.jpeg\", \"fileName\": \"100-kg-gold-price\" }\n  } },\n  \"deptId\": \"xx\",\n  \"callbackUrl\": \"xx\",\n  \"metaData\": { \"tag1\": \"xx\", \"tag2\": \"xx\", \"tag3\": \"xx\" }\n}"
+        },
+        "url": {
+          "raw": "{{local_base}}/send",
+          "host": [
+            "{{local_base}}"
+          ],
+          "path": [
+            "send"
+          ]
+        }
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "tellix_base",
+      "value": "https://tellix.io"
+    },
+    {
+      "key": "email",
+      "value": "gunjan@merasunaar.com"
+    },
+    {
+      "key": "password",
+      "value": "Gunjan@12"
+    },
+    {
+      "key": "auth_token",
+      "value": ""
+    },
+    {
+      "key": "local_base",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "from",
+      "value": "+918447476347"
+    },
+    {
+      "key": "to",
+      "value": "+918179388667"
+    },
+    {
+      "key": "journeyId",
+      "value": "692150ccd52ec827e8a3fa5f"
+    },
+    {
+      "key": "templateId",
+      "value": "01kbc5qm6mv121spcbk5esx1qp"
+    },
+    {
+      "key": "callbackBase",
+      "value": "https://365cx.io/chatbird/message/692150ccd52ec827e8a3fa5f/send"
+    },
+    {
+      "key": "media_url",
+      "value": "https://your.cdn/path/file.jpg"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+### Tellix Login (direct Tellix API)
+POST https://tellix.io/account/enterprise/login
+Content-Type: application/x-www-form-urlencoded
+
+email=gunjan@merasunaar.com&password=Gunjan@12
+
+###
+# Local send via your proxy (uses defaults in server .env or values below)
+POST http://localhost:4000/send/text
+Content-Type: application/json
+
+{
+  "from": "+918447476347",
+  "to": "+918179388667",
+  "journeyId": "692150ccd52ec827e8a3fa5f",
+  "message": {
+    "template": {
+      "templateId": "01kbc5qm6mv121spcbk5esx1qp",
+      "parameterValues": { "0": "Vinay" }
+    }
+  },
+  "deptId": 100,
+  "callbackUrl": "https://365cx.io/chatbird/message/692150ccd52ec827e8a3fa5f/send"
+}
